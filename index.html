@@ -110,6 +110,21 @@ th{color:var(--acc2);font-weight:800}
 @media(max-width:720px){.ex{grid-template-columns:96px 1fr}.anim{width:92px;height:92px}}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .set{background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.tools{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.tools .sets{margin-top:0}
+.cnt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cnt .plus,.cnt .tmr{background:var(--acc);color:#1a0d04;border:0;border-radius:12px;padding:9px 18px;font-weight:800;font-size:15px}
+.cnt .cv{font-size:24px;font-weight:800;min-width:2ch;text-align:center}
+.cnt small{color:var(--mut);font-size:13px}
+.cnt .rst{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:5px 11px;font-size:15px}
+.alts summary{cursor:pointer;color:var(--acc2);font-size:13px;font-weight:700}
+.alts button{display:block;width:100%;text-align:right;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:6px 10px;margin-top:6px}
+.alts button small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.swapped{font-size:13px;color:var(--car);font-weight:700}
+.swapped button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:1px 8px;margin-right:6px;font-size:12px}
+#rest{position:fixed;top:64px;left:50%;transform:translate(-50%,-220%);background:var(--car);color:#062014;font-weight:800;border-radius:99px;padding:8px 10px 8px 18px;z-index:55;transition:.3s;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0007;font-size:16px}
+#rest.on{transform:translate(-50%,0)}
+#rest button{background:#0002;border:0;border-radius:99px;padding:3px 12px;font-weight:800;color:inherit}
 .set.on{background:#2fd18b22;border-color:var(--car);color:var(--car)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,160%);width:min(92vw,420px);background:linear-gradient(135deg,#ff5f8f,#ff7a2f);color:#fff;border-radius:20px;padding:18px 18px 14px;box-shadow:0 12px 40px #0008;transition:.35s;z-index:60;text-align:center}
 #toast.on{transform:translate(-50%,0)}
@@ -453,6 +468,7 @@ th{color:var(--acc2);font-weight:800}
 <div class="wrap">
 <p class="foot">التقدّم يتحفظ على هذا الجهاز والمتصفح فقط.<br>رسومات التمارين: <a href="https://repdb.co" target="_blank" rel="noopener" style="color:var(--acc2)">Exercise data by RepDB (repdb.co)</a></p>
 <div id="toast"></div>
+<div id="rest"></div>
 <div id="zoom" onclick="this.classList.remove('on')"><div class="zin"><div class="zbox"></div><div class="zt"></div><small>اضغط بأي مكان للإغلاق</small></div></div>
 </div>
 
@@ -590,6 +606,17 @@ const LOVE=[
 const DAYMSG={
  3:['مبروك التمرين… ترى فيه تمرين ثاني اسمه "راضِ زوجتك"، جولة وحدة بس بضمير 😌',""]
 };
+// ستريك: أيام التمرين المتتالية اللي خلّصها (أيام الراحة ما تقطعه). كل ٣ أيام = مكافأة
+const STREAK=[
+ ["٣ أيام ورا بعض 🔥 قلت لك إنك قدها!<br>مكافأتك: مساج ظهر ١٠ دقايق… وأنا اللي أقرر متى تخلص الـ١٠ 😌","رحوبتك"],
+ ["٦ أيام بدون ولا غياب 🥹<br>مكافأتك: عشا الليلة على ذوقك، وأنا أطلبه وأنا أجهّز السفرة، وأنت بس تجلس وتتدلع 🍛","دلوعتك"],
+ ["٩ أيام!! مين هذا البطل؟ 😍<br>مكافأتك: الريموت لك الليلة، والمسلسل اللي تبيه… وأنا جنبك وما أتكلم وسطه (أحاول) 🙈","روبي"],
+ ["١٢ يوم ستريك 🏆<br>مكافأتك: قهوة الصبح توصلك لين مكانك، مع بوسة صباحية مجانية ☕💋","حبيبتك"],
+ ["ستريك ما يوقف 🔥🔥<br>مكافأتك: يوم كامل «طلباتك أوامر»… بس طلب واحد كبير، فكّر فيه زين 😏","قلبك"]
+];
+const isTrain=g=>weekPlan(Math.floor(g/28),Math.floor(g/7)%4)[g%7].ty!=="rest";
+function streakAt(g){let n=0;for(;g>=0;g--){if(!isTrain(g))continue;if(!done[g])break;n++}return n}
+function curStreak(){let g=83;while(g>=0&&!(done[g]&&isTrain(g)))g--;return g<0?0:streakAt(g)}
 let loveI=+LS0("wp_love",0);
 function love(){
   const m=LOVE[loveI%LOVE.length];
@@ -619,7 +646,7 @@ const pick=(k,w,o=0)=>P[k][(w+o)%P[k].length];
 const PH=[
  {name:"المرحلة ١: التأسيس",weeks:"الأسبوع ١–٤",desc:"٣ أيام حديد جسم كامل + مشي. تعلّم الأداء.",
   sets:w=>w===0?"2 × 12–15":"3 × 12–15", cardio:w=>15+w*2},
- {name:"المرحلة ٢: البناء",weeks:"الأسبوع ٥–٨",desc:"٤ أيام علوي/سفلي + كارديو متقطع.",
+ {name:"المرحلة ٢: البناء",weeks:"الأسبوع ٥–٨",desc:"دفع ← أرجل ← سحب ← راحة، وتعيد. كارديو بعد كل تمرين.",
   sets:w=>w<2?"3 × 10–12":"4 × 10–12", cardio:w=>20+w*2},
  {name:"المرحلة ٣: التنشيف",weeks:"الأسبوع ٩–١٢",desc:"٥ أيام حديد + HIIT. أعلى حرق.",
   sets:w=>"4 × 8–12", cardio:w=>25+w}
@@ -686,10 +713,132 @@ function wtHtml(x,lvl,d){
   const r=x.m&&wtVal(x.e[1],lvl);return r?wtBox(r):"";
 }
 
+// ---------- البدائل ----------
+// لو الجهاز مو موجود أو مشغول، أو الوضعية محرجة قدام الناس. الاختيار ينحفظ ويتطبق على كل الأيام.
+const DB={};Object.entries(P).forEach(([g,l])=>l.forEach(e=>DB[e[1]]=[...e,KI[g]]));
+Object.assign(DB,{
+ "Knee Push-ups":["ضغط على الركب","Knee Push-ups","الجسم مستقيم من الركبة للرأس","push"],
+ "Wall Push-ups":["ضغط على الجدار","Wall Push-ups","كل ما بعدت رجولك عن الجدار صار أصعب","push"],
+ "Glute Bridge":["جسر الحوض","Glute Bridge","عصّر المؤخرة فوق ثانيتين","legraise"],
+ "Bodyweight Squat":["سكوات بوزن الجسم","Bodyweight Squat","نزول بطيء ومدى حركة كامل","squat"],
+ "Band Pull-aparts":["سحب المطاط للجانبين","Band Pull-aparts","عصّر لوحي الكتف لبعض","row"],
+ "Cable Pull-through":["سحب كيبل بين الرجلين","Cable Pull-through","واقف وظهرك للجهاز، ادفع الحوض للأمام وعصّر المؤخرة — نفس فايدة الهيب ثرست وأنت واقف","hinge"],
+ "Hip Thrust Machine":["جهاز الهيب ثرست","Hip Thrust Machine","جهاز مخصص وأنت جالس، أريح من البار على الأرض","hinge"],
+ "Static Lunge":["لنجز ثابت مكانك","Static Lunge","انزل واطلع بنفس المكان بدون ما تمشي","lunge"],
+ "Dumbbell Calf Raise":["سمانة بالدمبل","Dumbbell Calf Raise","دمبل بكل يد، اطلع على أطراف أصابعك","calf"],
+ "Machine Lateral Raise":["رفرفة جانبي جهاز","Machine Lateral Raise","الكوع يقود الحركة، لا ترفع أعلى من الكتف","lateral"],
+ "Bench Dips":["ترايسبس على الكرسي","Bench Dips","يدينك على طرف الكرسي، انزل لين الكوع ٩٠°","tri"],
+ "Captain's Chair Knee Raise":["رفع الركب على الكرسي الروماني","Captain's Chair Knee Raise","ظهرك ملتصق بالمسند، ارفع ركبك للصدر ببطء","legraise"],
+ "Ab Crunch Machine":["جهاز البطن","Ab Crunch Machine","اثني بالبطن مو باليدين، والنزول بطيء","legraise"],
+ "Pallof Press":["بالوف برس","Pallof Press","واقف جنب الكيبل، ادفع يدينك للأمام ولا تخلي جسمك يلف","row"]
+});
+Object.assign(IMG,{"Static Lunge":IMG["Bodyweight Lunges"],"Dumbbell Calf Raise":IMG["Bodyweight Calf Raise"]});
+Object.assign(WT,{"Knee Push-ups":["bw"],"Wall Push-ups":["bw"],"Glute Bridge":["bw"],"Bodyweight Squat":["bw"],"Bench Dips":["bw"],"Captain's Chair Knee Raise":["bw"],
+ "Cable Pull-through":["cab",10,15,20,25,25,30],"Hip Thrust Machine":["mach",20,30,40,50,55,60],"Static Lunge":["db",0,0,5,5,7.5,10],
+ "Dumbbell Calf Raise":["db",5,7.5,10,10,12.5,15],"Machine Lateral Raise":["mach",10,10,15,15,20,20],"Ab Crunch Machine":["mach",15,20,20,25,25,30],"Pallof Press":["cab",5,7.5,7.5,10,10,12.5]});
+const WHY={j:"🏋️ لو الجهاز مو موجود أو مشغول",s:"🙈 أريح قدام الناس",h:"🏠 بدون أجهزة"};
+const ALT={
+ "Chest Press Machine":[["Dumbbell Bench Press","j"],["Push-ups","h"]],
+ "Dumbbell Bench Press":[["Chest Press Machine","j"],["Push-ups","h"]],
+ "Barbell Bench Press":[["Dumbbell Bench Press","j"],["Chest Press Machine","j"]],
+ "Incline DB Press":[["Incline Chest Press Machine","j"],["Incline Smith Press","j"]],
+ "Incline Chest Press Machine":[["Incline DB Press","j"],["Incline Smith Press","j"]],
+ "Incline Smith Press":[["Incline DB Press","j"],["Incline Chest Press Machine","j"]],
+ "Pec Deck":[["Dumbbell Fly","j"],["Low-to-High Cable Fly","j"]],
+ "Low-to-High Cable Fly":[["Pec Deck","j"],["Dumbbell Fly","j"]],
+ "Dumbbell Fly":[["Pec Deck","j"],["Low-to-High Cable Fly","j"]],
+ "Incline Push-ups":[["Chest Press Machine","s"],["Wall Push-ups","s"],["Knee Push-ups","h"]],
+ "Push-ups":[["Chest Press Machine","s"],["Knee Push-ups","h"],["Incline Push-ups","h"]],
+ "Assisted Dips":[["Chest Press Machine","j"],["Incline Push-ups","h"]],
+ "Lat Pulldown":[["Close-grip Pulldown","j"],["Assisted Pull-up","j"],["One-arm DB Row","j"]],
+ "Assisted Pull-up":[["Lat Pulldown","j"],["Close-grip Pulldown","j"]],
+ "Close-grip Pulldown":[["Lat Pulldown","j"],["Assisted Pull-up","j"]],
+ "Seated Cable Row":[["Machine Row","j"],["One-arm DB Row","j"]],
+ "One-arm DB Row":[["Seated Cable Row","j"],["Machine Row","j"]],
+ "Machine Row":[["Seated Cable Row","j"],["One-arm DB Row","j"]],
+ "Face Pull":[["Reverse Pec Deck","j"],["Band Pull-aparts","h"]],
+ "Reverse Pec Deck":[["Face Pull","j"],["Band Pull-aparts","h"]],
+ "Goblet Squat":[["Leg Press","j"],["Smith Squat","j"],["Bodyweight Squat","h"]],
+ "Leg Press":[["Goblet Squat","j"],["Smith Squat","j"]],
+ "Smith Squat":[["Leg Press","j"],["Goblet Squat","j"]],
+ "DB Romanian Deadlift":[["Cable Pull-through","j"],["Back Extension","j"]],
+ "Hip Thrust":[["Cable Pull-through","s"],["Hip Thrust Machine","s"],["DB Romanian Deadlift","s"],["Glute Bridge","h"]],
+ "Back Extension":[["DB Romanian Deadlift","j"],["Cable Pull-through","j"]],
+ "Walking Lunges":[["Static Lunge","s"],["Step-ups","j"],["Leg Press","s"]],
+ "Step-ups":[["Static Lunge","j"],["Leg Press","j"]],
+ "Bulgarian Split Squat":[["Static Lunge","s"],["Leg Press","j"]],
+ "Lying Leg Curl":[["Seated Leg Curl","s"],["DB Romanian Deadlift","j"]],
+ "Seated Leg Curl":[["Lying Leg Curl","j"],["DB Romanian Deadlift","j"]],
+ "Leg Extension":[["Goblet Squat","j"],["Static Lunge","j"]],
+ "Standing Calf Raise":[["Seated Calf Raise","j"],["Dumbbell Calf Raise","j"]],
+ "Seated Calf Raise":[["Standing Calf Raise","j"],["Dumbbell Calf Raise","j"]],
+ "Seated DB Shoulder Press":[["Machine Shoulder Press","j"]],
+ "Machine Shoulder Press":[["Seated DB Shoulder Press","j"]],
+ "DB Lateral Raise":[["Cable Lateral Raise","j"],["Machine Lateral Raise","j"]],
+ "Cable Lateral Raise":[["DB Lateral Raise","j"],["Machine Lateral Raise","j"]],
+ "DB Curl":[["Hammer Curl","j"],["Cable Curl","j"]],
+ "Hammer Curl":[["DB Curl","j"],["Cable Curl","j"]],
+ "Cable Curl":[["DB Curl","j"],["Hammer Curl","j"]],
+ "Rope Pushdown":[["Overhead DB Extension","j"],["Bench Dips","h"]],
+ "Overhead DB Extension":[["Rope Pushdown","j"],["Bench Dips","h"]],
+ "Plank":[["Pallof Press","s"],["Dead Bug","h"]],
+ "Dead Bug":[["Pallof Press","s"],["Plank","h"]],
+ "Bird Dog":[["Pallof Press","s"],["Plank","h"]],
+ "Lying Leg Raise":[["Captain's Chair Knee Raise","s"],["Ab Crunch Machine","s"],["Dead Bug","h"]],
+ "Cable Crunch":[["Ab Crunch Machine","s"],["Lying Leg Raise","h"]],
+ "Side Plank":[["Pallof Press","s"],["Plank","h"]],
+ "Mountain Climbers":[["Captain's Chair Knee Raise","s"],["Plank","h"]]
+};
+let ALTSEL=LS0("wp_alt",{});
+function swp(x){const a=ALTSEL[x.e[1]];return a&&DB[a]?{...x,o:x.e,e:DB[a].slice(0,3),k:DB[a][3]||x.k}:x}
+
+// ---------- العداد ----------
+function tools(x,key,rest){
+  if(!x.m)return "";
+  const m=x.sr.match(/^(\d+) × (.+)$/);if(!m)return "";
+  const timed=/ث$/.test(m[2]);
+  let h=`<div class="tools" data-rest="${rest}"><div class="sets">`;
+  for(let i=1;i<=+m[1];i++){const k=key+"-"+i;h+=`<button class="set ${sets[k]?"on":""}" data-k="${k}">${sets[k]?"✓ ":""}جولة ${AR(i)}</button>`}
+  h+="</div>";
+  h+=timed?`<div class="cnt"><button class="tmr" data-hi="${Math.max(...m[2].match(/\d+/g).map(Number))}">▶ ابدأ</button><b class="cv">٠</b><small>ثانية · الهدف ${m[2].replace(/\d+/g,d=>AR(d)).replace(/ث$/,"ثانية")}</small></div>`
+    :`<div class="cnt"><button class="plus">+١ عدّة</button><b class="cv">٠</b><button class="rst" aria-label="صفّر العداد">↺</button></div>`;
+  const of=(x.o||x.e)[1],alts=(ALT[of]||[]).filter(([a])=>a!==x.e[1]&&DB[a]);
+  if(x.o)h+=`<div class="swapped">🔄 بدل «${x.o[0]}» <button data-unswap="${of}">رجّع الأصلي</button></div>`;
+  if(alts.length)h+=`<details class="alts"><summary>🔄 بدائل لهذا التمرين</summary>${alts.map(([a,w])=>`<button data-swap="${a}" data-of="${of}"><b>${DB[a][0]}</b><small>${WHY[w]}</small></button>`).join("")}</details>`;
+  return h+"</div>";
+}
+let actx,tmr=null,restT=null;
+function beep(n){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+i*.3;o.frequency.value=880;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start(t);o.stop(t+.25)}}catch(e){}try{navigator.vibrate&&navigator.vibrate(n>1?[200,100,200]:150)}catch(e){}}
+function stopTmr(){if(tmr){clearInterval(tmr.id);tmr.b.textContent="▶ ابدأ";tmr=null}}
+function startRest(sec){
+  const r=document.getElementById("rest");clearInterval(restT);let t=sec;
+  const draw=()=>{r.innerHTML=`⏱ راحة <b>${AR(Math.floor(t/60))}:${AR(String(t%60).padStart(2,"0"))}</b><button>تخطّي</button>`};
+  draw();r.classList.add("on");r.querySelector("button").onclick=()=>{clearInterval(restT);r.classList.remove("on")};
+  restT=setInterval(()=>{t--;if(t<=0){clearInterval(restT);r.innerHTML="💪 يلا الجولة الجاية";beep(2);setTimeout(()=>r.classList.remove("on"),2500)}else{draw();r.querySelector("button").onclick=()=>{clearInterval(restT);r.classList.remove("on")}}},1000);
+}
+function rerender(){location.hash==="#lifetime"?renderLife():render()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const tl=b.closest(".tools");
+  if(b.dataset.swap){ALTSEL[b.dataset.of]=b.dataset.swap;LS.set("wp_alt",ALTSEL);rerender();return}
+  if(b.dataset.unswap){delete ALTSEL[b.dataset.unswap];LS.set("wp_alt",ALTSEL);rerender();return}
+  if(!tl)return;const cv=tl.querySelector(".cv");
+  if(b.dataset.k){const k=b.dataset.k,on=!sets[k];on?sets[k]=1:delete sets[k];LS.set("wp_sets",sets);
+    b.classList.toggle("on",on);b.textContent=(on?"✓ ":"")+b.textContent.replace("✓ ","");
+    if(on){if(tl.querySelector(".tmr")&&tmr&&tmr.b.closest(".tools")===tl)stopTmr();cv.textContent=AR(0);
+      if(tl.querySelectorAll(".set:not(.on)").length)startRest(+tl.dataset.rest)}return}
+  if(b.classList.contains("plus")){cv.textContent=AR(+cv.textContent.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))+1);try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}return}
+  if(b.classList.contains("rst")){cv.textContent=AR(0);return}
+  if(b.classList.contains("tmr")){
+    if(tmr&&tmr.b===b){stopTmr();return}stopTmr();beep(0);
+    let t=0;const hi=+b.dataset.hi;cv.textContent=AR(0);b.textContent="■ وقف";
+    tmr={b,id:setInterval(()=>{t++;cv.textContent=AR(t);if(t>=hi){stopTmr();cv.textContent="✓ "+AR(t);beep(2)}},1000)};
+  }
+});
+
 // قوالب الأسبوع لكل مرحلة
 function weekPlan(ph,w){ // w: index within phase 0..3
   const s=PH[ph].sets(w), c=PH[ph].cardio(w), cs="3 × 30–45 ث";
-  const ex=(k,o,sr)=>({e:pick(k,w,o),sr:sr||s,k:KI[k],m:k});
+  const ex=(k,o,sr)=>swp({e:pick(k,w,o),sr:sr||s,k:KI[k],m:k});
   const cardioBlock=(min,kind)=>cardioTxt(min,kind).map(e=>({e,sr:"كارديو",k:kind==="hiit"?"bike":"walk"}));
   if(ph===0)return[
    {t:"جسم كامل A",ty:"strength",b:[["حديد",[ex("squat",0),ex("chest",0),ex("backV",0),ex("hinge",0),ex("sh",0),ex("core1",0,cs)]],["كارديو بعد الحديد",cardioBlock(10)]]},
@@ -700,15 +849,17 @@ function weekPlan(ph,w){ // w: index within phase 0..3
    {t:"كارديو + بطن",ty:"cardio",b:[["كارديو",cardioBlock(c)],["بطن",[ex("core1",2,cs),ex("core2",1,"3 × 12–15")]]]},
    {t:"راحة",ty:"rest"}
   ];
-  if(ph===1)return[
-   {t:"علوي A (صدر وظهر)",ty:"strength",b:[["حديد",[ex("chest",0),ex("backV",0),ex("incl",0),ex("backH",0),ex("sh",0),ex("tri",0,"3 × 12"),ex("bi",0,"3 × 12")]],["كارديو بعد الحديد",cardioBlock(15)]]},
-   {t:"سفلي A",ty:"strength",b:[["حديد",[ex("squat",0),ex("hinge",0),ex("lunge",0,"3 × 10 لكل رجل"),ex("lcurl",0),ex("calf",0,"3 × 15"),ex("core2",0,cs)]]]},
-   {t:"كارديو متقطع",ty:"cardio",b:[["كارديو",cardioBlock(c,"int")],["بطن",[ex("core1",0,cs)]]]},
-   {t:"راحة",ty:"rest"},
-   {t:"علوي B (تركيز صدر)",ty:"strength",b:[["حديد",[ex("incl",1),ex("backH",1),ex("fly",0,"3 × 12–15"),ex("backV",1),ex("lat",0,"3 × 12–15"),ex("face",0,"3 × 15"),ex("push",1,"2 × أقصى عدد")]],["كارديو بعد الحديد",cardioBlock(15)]]},
-   {t:"سفلي B + بطن",ty:"strength",b:[["حديد",[ex("squat",1),ex("hinge",1),ex("lext",0,"3 × 12–15"),ex("lcurl",1),ex("calf",1,"3 × 15")]],["بطن",[ex("core1",1,cs),ex("core2",1,"3 × 12–15")]]]},
-   {t:"راحة",ty:"rest"}
-  ];
+  if(ph===1){ // دورة من ٤ أيام: دفع، أرجل، سحب، راحة — تكمل من أسبوع لأسبوع
+   return [0,1,2,3,4,5,6].map(i=>{
+    const g=w*7+i, o=Math.floor(g/4)%2, ex2=(k,oo,sr)=>swp({e:pick(k,o,oo),sr:sr||s,k:KI[k],m:k});
+    return [
+     {t:"دفع (صدر/كتف/ترايسبس)",ty:"strength",b:[["حديد",[ex2("chest",0),ex2("incl",0),ex2("fly",0,"3 × 12–15"),ex2("sh",0),ex2("lat",0,"3 × 12–15"),ex2("tri",0,"3 × 12")]],["كارديو بعد الحديد",cardioBlock(c,"int")]]},
+     {t:"أرجل",ty:"strength",b:[["حديد",[ex2("squat",0),ex2("hinge",0),ex2("lunge",0,"3 × 10 لكل رجل"),ex2("lcurl",0),ex2("lext",0,"3 × 12–15"),ex2("calf",0,"3 × 15")]],["بطن",[ex2("core1",0,cs)]],["كارديو بعد الحديد",cardioBlock(15)]]},
+     {t:"سحب (ظهر/بايسبس)",ty:"strength",b:[["حديد",[ex2("backV",0),ex2("backH",0),ex2("backH",1),ex2("face",0,"3 × 15"),ex2("bi",0,"3 × 12"),ex2("bi",1,"3 × 12")]],["بطن",[ex2("core2",0,"3 × 12–15")]],["كارديو بعد الحديد",cardioBlock(c,"int")]]},
+     {t:"راحة",ty:"rest"}
+    ][g%4];
+   });
+  }
   return[
    {t:"دفع (صدر/كتف/ترايسبس)",ty:"strength",b:[["حديد",[ex("chest",0),ex("incl",0),ex("fly",0,"3 × 12–15"),ex("sh",0),ex("lat",0,"3 × 15"),ex("tri",0,"3 × 12")]],["كارديو بعد الحديد",cardioBlock(15)]]},
    {t:"سحب (ظهر/بايسبس)",ty:"strength",b:[["حديد",[ex("backV",0),ex("backH",0),ex("backH",1),ex("face",0,"3 × 15"),ex("bi",0,"3 × 12"),ex("bi",1,"3 × 12")]],["بطن",[ex("core2",0,cs)]]]},
@@ -745,7 +896,7 @@ function render(){
   // progress
   let tot=0,c=0;for(let w=0;w<12;w++)weekPlan(Math.floor(w/4),w%4).forEach((d,i)=>{if(d.ty!=="rest"){tot++;if(done[w*7+i])c++}});
   document.getElementById("pbar").style.width=(c/tot*100)+"%";
-  document.getElementById("ptxt").textContent=`أنجز ${AR(c)} من ${AR(tot)} يوم تمرين`;
+  const st=curStreak();document.getElementById("ptxt").textContent=`أنجز ${AR(c)} من ${AR(tot)} يوم تمرين`+(st?` · 🔥 ستريك ${st===2?"يومين":st===1?"يوم":AR(st)+(st<11?" أيام":" يوم")}`:"");
   document.getElementById("ppct").textContent=AR(Math.round(c/tot*100))+"٪";
 }
 
@@ -765,14 +916,14 @@ function renderDetail(d,gi){
     blocks.forEach(([title,list])=>{
       h+=`<div class="blk">${title}</div>`;
       list.forEach(x=>{n++;
-        h+=`<div class="ex">${media(x)}<div><div class="nm"><span class="num">${AR(n)}</span> ${x.e[0]}</div><div class="en">${x.e[1]}</div><div class="tip">💡 ${x.e[2]}</div>${yt(x)}</div><div class="sr">${srTxt(x.sr)}${wtHtml(x,selW,d)}</div></div>`});
+        h+=`<div class="ex">${media(x)}<div><div class="nm"><span class="num">${AR(n)}</span> ${x.e[0]}</div><div class="en">${x.e[1]}</div><div class="tip">💡 ${x.e[2]}</div>${yt(x)}${tools(x,gi+"-"+n,90)}</div><div class="sr">${srTxt(x.sr)}${wtHtml(x,selW,d)}</div></div>`});
     });
     h+=`<button class="btn donebtn ${done[gi]?"is":""}" id="mark">${done[gi]?"✓ خلّصته — اضغط للتراجع":"خلّصت تمرين اليوم"}</button>`;
   }
   const el=document.getElementById("detail");el.innerHTML=h;
   el.querySelectorAll(".anim").forEach(a=>a.onclick=()=>{const m=document.getElementById("zoom");m.querySelector(".zbox").innerHTML=a.outerHTML;m.querySelector(".zt").textContent=a.closest(".ex").querySelector(".nm").textContent.replace(/^\S+\s/,"");m.classList.add("on")});
   const m=document.getElementById("mark");
-  if(m)m.onclick=()=>{const was=done[gi];was?delete done[gi]:done[gi]=1;LS.set("wp_done",done);render();document.getElementById("toast").classList.remove("on");if(!was&&DAYMSG[gi+1])showMsg(DAYMSG[gi+1])};
+  if(m)m.onclick=()=>{const was=done[gi];was?delete done[gi]:done[gi]=1;LS.set("wp_done",done);render();document.getElementById("toast").classList.remove("on");if(!was){const st=streakAt(gi),R=st&&st%3===0?STREAK[Math.min(st/3,STREAK.length)-1]:null,D=DAYMSG[gi+1];if(D&&R)showMsg([D[0]+"<br><br>"+R[0],R[1]]);else if(R||D)showMsg(R||D)}};
 }
 
 function goToday(){const t=todayIdx();if(t>=0&&t<84){selW=Math.floor(t/7);selD=t%7}else{selW=0;selD=0}render();document.getElementById("days").scrollIntoView({behavior:"smooth",block:"center"})}
@@ -798,7 +949,7 @@ let lifeT="normal",lifeD=0;
 function curBlock(){const m=new Date().getMonth();return {i:m%3,m}}
 function lifeWeek(t){
   const {i,m}=curBlock(),B=BLOCKS[i],w=m,s=B.sets;
-  const ex=(k,o,sr)=>({e:pick(k,w,o),sr:sr||s,k:KI[k],m:k});
+  const ex=(k,o,sr)=>swp({e:pick(k,w,o),sr:sr||s,k:KI[k],m:k});
   const cd=(min)=>cardioTxt(min,B.card==="hiit"?"hiit":"walk").map(e=>({e,sr:"كارديو",k:B.card==="hiit"?"bike":"walk"}));
   const FA={t:"جسم كامل A",ty:"strength",b:[["حديد",[ex("squat",0),ex("chest",0),ex("backV",0),ex("hinge",0),ex("sh",0),ex("core1",0,"3 × 30–45 ث")]],["كارديو",cd(15)]]};
   const FB={t:"جسم كامل B",ty:"strength",b:[["حديد",[ex("lunge",1,"3 × 10 لكل رجل"),ex("incl",1),ex("backH",1),ex("lcurl",0),ex("lat",0,"3 × 12–15"),ex("core2",1,"3 × 12–15")]],["كارديو",cd(15)]]};
@@ -826,7 +977,7 @@ function renderLife(){
     if(d.ty==="strength")h+=`<div class="note">🏋️ الأوزان المكتوبة مبنية على نهاية الـ١٢ أسبوع. إذا صرت أقوى، كمّل على وزنك أنت.</div>`;
     let n=0;[["🔥 إحماء لعضلات اليوم",warm(d,m)],...d.b,["🧘 إطالة لعضلات اليوم",cool(d,m)]].forEach(([title,list])=>{
       h+=`<div class="blk">${title}</div>`;
-      list.forEach(x=>{n++;h+=`<div class="ex">${media(x)}<div><div class="nm"><span class="num">${AR(n)}</span> ${x.e[0]}</div><div class="en">${x.e[1]}</div><div class="tip">💡 ${x.e[2]}</div>${yt(x)}</div><div class="sr">${srTxt(x.sr)}${wtHtml(x,x.sr===B.sets||x.e[1]==="Ramp-up Set"&&d.b[0][1][0].sr===B.sets?["str","mus","fit"][i]:"mus",d)}</div></div>`});
+      list.forEach(x=>{n++;h+=`<div class="ex">${media(x)}<div><div class="nm"><span class="num">${AR(n)}</span> ${x.e[0]}</div><div class="en">${x.e[1]}</div><div class="tip">💡 ${x.e[2]}</div>${yt(x)}${tools(x,"L"+m+lifeT+lifeD+"-"+n,[120,90,60][i])}</div><div class="sr">${srTxt(x.sr)}${wtHtml(x,x.sr===B.sets||x.e[1]==="Ramp-up Set"&&d.b[0][1][0].sr===B.sets?["str","mus","fit"][i]:"mus",d)}</div></div>`});
     });
   }
   const el=document.getElementById("lifeDetail");el.innerHTML=h;bindZoom(el);
