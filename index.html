@@ -608,7 +608,7 @@ const LOVE=[
 ];
 // رسائل خاصة بيوم معيّن: رقم اليوم في الخطة (١–٨٤) ← [الرسالة، التوقيع]
 const DAYMSG={
- 30:['مبروك التمرين… ترى فيه تمرين ثاني اسمه "راضِ زوجتك"، جولة وحدة بس بضمير 😌',"رحوبتك"]
+ 30:['مبروك التمرين… ترى فيه تمرين ثاني اسمه "راضِ زوجتك"، جولة وحدة بس بضمير 😌<br>وإذا سويتها… بدلعك 🙈💗',"رحوبتك"]
 };
 // ستريك: أيام التمرين المتتالية اللي خلّصها (أيام الراحة ما تقطعه). كل ٣ أيام = مكافأة
 const STREAK=[
@@ -927,7 +927,7 @@ function renderDetail(d,gi){
   const el=document.getElementById("detail");el.innerHTML=h;
   el.querySelectorAll(".anim").forEach(a=>a.onclick=()=>{const m=document.getElementById("zoom");m.querySelector(".zbox").innerHTML=a.outerHTML;m.querySelector(".zt").textContent=a.closest(".ex").querySelector(".nm").textContent.replace(/^\S+\s/,"");m.classList.add("on")});
   const m=document.getElementById("mark");
-  if(m)m.onclick=()=>{const was=done[gi];was?delete done[gi]:done[gi]=1;LS.set("wp_done",done);render();document.getElementById("toast").classList.remove("on");if(!was){const st=streakAt(gi),R=st&&st%3===0?STREAK[Math.min(st/3,STREAK.length)-1]:null,D=DAYMSG[gi+1];if(D&&R)showMsg([D[0]+"<br><br>"+R[0],R[1]]);else if(R||D)showMsg(R||D)}};
+  if(m)m.onclick=()=>{const was=done[gi];was?delete done[gi]:done[gi]=1;LS.set("wp_done",done);render();document.getElementById("toast").classList.remove("on");if(!was){const st=streakAt(gi),R=st&&st%3===0?STREAK[Math.min(st/3,STREAK.length)-1]:null,D=DAYMSG[gi+1];if(D&&R)showMsg([D[0]+"<br><br>"+R[0],R[1]]);else if(R||D)showMsg(R||D);else love()}};
 }
 
 function goToday(){const t=todayIdx();if(t>=0&&t<84){selW=Math.floor(t/7);selD=t%7}else{selW=0;selD=0}render();document.getElementById("days").scrollIntoView({behavior:"smooth",block:"center"})}
