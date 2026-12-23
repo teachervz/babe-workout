@@ -578,7 +578,7 @@ function warm(d,wk){
   const out=[g];
   ms.slice(0,4).forEach((m,i)=>{const L=WARM[m];out.push(L[(wk+i)%L.length]);if(i<2&&L.length>1&&m!=="arms")out.push(L[(wk+i+1)%L.length])});
   if(d.ty==="strength")out.push(W("جولة تجهيزية","Ramp-up Set","أول تمرين: جولة خفيفة بنص الوزن قبل الجولات الحقيقية","١ × ١٠","press"));
-  return dedupe(out).slice(0,7);
+  return dedupe(dedupe(out).slice(0,7).map(swW));
 }
 function cool(d,wk){
   const ms=musclesOf(d), out=[];
@@ -601,8 +601,6 @@ const LOVE=[
  ["يقولون اللي يتمرن يصير أسرع… بشوف إذا تقدر تلحقني 😌🏃‍♀️","رحوبتك"],
  ["يوم ورا يوم تقوى… وأنا يوم ورا يوم أضيع فيك أكثر، بس لا تقول لأحد 🤫","أحبك موت ❤️‍🔥"],
  ["شفت نفسك بالمراية؟ 😏 لا… أنا ما كنت أطالع، صدفة 🤭","روبي"],
- ["سمعت إن فيه بطل خلّص تمرينه… والأبطال يستاهلون أحلى كبسة بالدنيا 🍛 بس لازم يطلبها هو، وبعدين أفكر 🙈😌","قلبي",1],
- ["ما راح أقول إني أستناك… بس القهوة جاهزة، والباب مفتوح، وأنا… عادي 😌🤍","العمر كله"]
 ];
 // رسائل خاصة بيوم معيّن: رقم اليوم في الخطة (١–٨٤) ← [الرسالة، التوقيع]
 const DAYMSG={
@@ -795,8 +793,40 @@ let ALTSEL=LS0("wp_alt",{});
 function swp(x){const a=ALTSEL[x.e[1]];return a&&DB[a]?{...x,o:x.e,e:DB[a].slice(0,3),k:DB[a][3]||x.k}:x}
 
 // ---------- العداد ----------
+// بدائل الإحماء (المفتاح يبدأ بـ w: عشان ما يتداخل مع بدائل الحديد)
+const WD={};Object.values(WARM).flat().forEach(x=>WD[x.e[1]]=x);
+[["مشي سريع على السير","Treadmill / Bike","يرفع حرارة الجسم ونبض القلب تدريجيًا","٥ دقايق","walk"],
+ ["دراجة ثابتة","Stationary Bike","سرعة متوسطة، يدفّي الجسم كله","٥ دقايق","bike"],
+ ["الجهاز البيضاوي (الإليبتكال)","Elliptical","حرّك يدينك مع رجولك عشان يدفى الظهر والأكتاف","٥ دقايق","walk"],
+ ["فيس بول خفيف","Light Face Pull","وزن خفيف جدًا على الكيبل، يجهّز الظهر والكتف","١٥ مرة","row"],
+ ["تدوير الكتف للخارج بالكيبل","Cable External Rotation","أخف وزن بالكيبل، الكوع ثابت جنبك","١٢ لكل يد","armc"],
+ ["القطة والجمل واقف","Standing Cat-Cow","يدينك على ركبك، قوّس ظهرك وبعدين افرده","١٠ مرات","cat"],
+ ["تدوير الأذرع","Arm Circles","دواير صغيرة وبعدين كبيرة","١٥ لكل اتجاه","armc"],
+ ["ركبة للكوع واقف","Standing Knee-to-Elbow","ارفع ركبتك وقرّب لها الكوع المعاكس، البطن مشدود","١٠ لكل جهة","plank"],
+ ["أرجحة الرجل","Leg Swings","امسك شيء ثابت، أرجح الرجل أمام وخلف","١٢ لكل رجل","swing"]
+].forEach(([a,e,t,sr,k])=>{WD[e]=WD[e]||W(a,e,t,sr,k)});
+const WALT={
+ "Rowing Machine":[["Stationary Bike","j"],["Treadmill / Bike","j"],["Elliptical","j"]],
+ "Stationary Bike":[["Treadmill / Bike","j"],["Elliptical","j"]],
+ "Treadmill / Bike":[["Stationary Bike","j"],["Elliptical","j"]],
+ "Band Pull-aparts":[["Light Face Pull","j"],["Arm Circles","h"]],
+ "Band External Rotation":[["Cable External Rotation","j"],["Arm Circles","h"]],
+ "Cat-Cow (dynamic)":[["Standing Cat-Cow","s"]],
+ "Knee Push-ups":[["Wall Push-ups","s"]],
+ "Glute Bridge":[["Bodyweight Good Morning","s"],["Leg Swings","s"]],
+ "Bird Dog":[["Standing Knee-to-Elbow","s"]],
+ "Dead Bug":[["Standing Knee-to-Elbow","s"]]
+};
+function swW(x){const a=ALTSEL["w:"+x.e[1]];return a&&WD[a]?{...WD[a],o:x.e}:x}
+function altHtml(x){
+  const D=x.m?DB:WD,L=x.m?ALT:WALT,orig=(x.o||x.e)[1],of=(x.m?"":"w:")+orig,alts=(L[orig]||[]).filter(([a])=>a!==x.e[1]&&D[a]);
+  let h="";
+  if(x.o)h+=`<div class="swapped">🔄 بدل «${x.o[0]}» <button data-unswap="${of}">رجّع الأصلي</button></div>`;
+  if(alts.length)h+=`<details class="alts"><summary>🔄 بدائل لهذا التمرين</summary>${alts.map(([a,w])=>`<button data-swap="${a}" data-of="${of}"><b>${x.m?D[a][0]:D[a].e[0]}</b><small>${WHY[w]}</small></button>`).join("")}</details>`;
+  return h;
+}
 function tools(x,key,rest){
-  if(!x.m)return "";
+  if(!x.m){const a=altHtml(x);return a?`<div class="tools">${a}</div>`:""}
   const m=x.sr.match(/^(\d+) × (.+)$/);if(!m)return "";
   const timed=/ث$/.test(m[2]);
   let h=`<div class="tools" data-rest="${rest}"><div class="sets">`;
@@ -804,9 +834,7 @@ function tools(x,key,rest){
   h+="</div>";
   h+=timed?`<div class="cnt"><button class="tmr" data-hi="${Math.max(...m[2].match(/\d+/g).map(Number))}">▶ ابدأ</button><b class="cv">٠</b><small>ثانية · الهدف ${m[2].replace(/\d+/g,d=>AR(d)).replace(/ث$/,"ثانية")}</small></div>`
     :`<div class="cnt"><button class="plus">+١ عدّة</button><b class="cv">٠</b><button class="rst" aria-label="صفّر العداد">↺</button></div>`;
-  const of=(x.o||x.e)[1],alts=(ALT[of]||[]).filter(([a])=>a!==x.e[1]&&DB[a]);
-  if(x.o)h+=`<div class="swapped">🔄 بدل «${x.o[0]}» <button data-unswap="${of}">رجّع الأصلي</button></div>`;
-  if(alts.length)h+=`<details class="alts"><summary>🔄 بدائل لهذا التمرين</summary>${alts.map(([a,w])=>`<button data-swap="${a}" data-of="${of}"><b>${DB[a][0]}</b><small>${WHY[w]}</small></button>`).join("")}</details>`;
+  h+=altHtml(x);
   return h+"</div>";
 }
 let actx,tmr=null,restT=null;
